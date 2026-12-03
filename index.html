@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyMate AI — ผู้ช่วยสรุปบทเรียนและติวสอบบนเบราว์เซอร์ (NEWSOYES)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: rgba(15, 23, 42, 0.85);
+      --card: rgba(30, 41, 59, 0.72);
+      --border: rgba(148, 163, 184, 0.2);
+      --accent: #38bdf8;
+      --accent2: #818cf8;
+      --green: #34d399;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Sarabun', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(14, 165, 233, 0.18), transparent 40%),
+        radial-gradient(circle at 88% 15%, rgba(99, 102, 241, 0.2), transparent 42%),
+        radial-gradient(circle at 50% 95%, rgba(52, 211, 153, 0.1), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      min-height: 100vh;
+    }
+    h1, h2, h3, .font-head { font-family: 'Kanit', sans-serif; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+    /* Nav */
+    nav {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 11, 20, 0.8);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 0; gap: 12px; flex-wrap: wrap;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; text-decoration: none; color: #fff; }
+    .nav-links { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.95rem; font-weight: 500; transition: color 0.15s; }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* Hero */
+    .hero { padding: 68px 0 44px; text-align: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc; font-size: 0.88rem; font-weight: 600; margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 4.8vw, 3.3rem);
+      line-height: 1.2; margin-bottom: 14px;
+      background: linear-gradient(135deg, #ffffff 10%, #7dd3fc 55%, #a5b4fc 95%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p { max-width: 680px; margin: 0 auto 28px; color: var(--muted); font-size: 1.08rem; }
+    .cta-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 22px; border-radius: 12px;
+      font-family: 'Kanit', sans-serif; font-size: 1rem; font-weight: 600;
+      text-decoration: none; cursor: pointer; border: 1px solid transparent; transition: all 0.2s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff;
+      box-shadow: 0 10px 30px rgba(14, 165, 233, 0.35);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(99, 102, 241, 0.45); }
+    .btn-ghost { background: var(--card); border-color: var(--border); color: var(--text); }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Sections */
+    section { padding: 40px 0; }
+    .sec-title { font-size: 1.7rem; margin-bottom: 8px; }
+    .sec-sub { color: var(--muted); margin-bottom: 24px; }
+
+    /* Grid */
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 20px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 22px; backdrop-filter: blur(10px);
+    }
+    .card-icon { font-size: 1.9rem; margin-bottom: 10px; }
+    .card h3 { font-size: 1.15rem; margin-bottom: 6px; color: #fff; }
+    .card p { font-size: 0.95rem; color: var(--muted); }
+
+    /* Interactive Preview Widget */
+    .preview-shell {
+      background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 18px; overflow: hidden; box-shadow: 0 24px 60px rgba(2, 6, 23, 0.65);
+    }
+    .preview-head {
+      padding: 14px 18px; display: flex; justify-content: space-between; align-items: center;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(99, 102, 241, 0.22));
+      border-bottom: 1px solid var(--border);
+    }
+    .preview-tabs { display: flex; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .ptab {
+      padding: 7px 14px; border-radius: 10px; border: 1px solid transparent;
+      background: transparent; color: var(--muted); font-family: 'Kanit', sans-serif;
+      cursor: pointer; font-size: 0.9rem;
+    }
+    .ptab.active { background: rgba(56, 189, 248, 0.22); border-color: rgba(56, 189, 248, 0.45); color: #fff; }
+    .preview-body { padding: 20px; min-height: 240px; }
+
+    .demo-fc {
+      padding: 26px 20px; border-radius: 14px; cursor: pointer; text-align: center;
+      border: 1.5px solid rgba(56, 189, 248, 0.4);
+      background: linear-gradient(150deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
+      transition: transform 0.2s;
+    }
+    .demo-fc:hover { transform: translateY(-2px); }
+
+    .choice-btn {
+      display: block; width: 100%; text-align: left; padding: 10px 14px; margin-top: 8px;
+      border-radius: 10px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.7);
+      color: var(--text); font-family: 'Sarabun', sans-serif; font-size: 0.95rem; cursor: pointer;
+    }
+    .choice-btn.ok { background: rgba(52, 211, 153, 0.2); border-color: var(--green); color: #a7f3d0; }
+    .choice-btn.no { background: rgba(251, 113, 133, 0.2); border-color: #fb7185; color: #fecdd3; }
+
+    /* Sample Article Sandbox */
+    .article-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    article.sandbox {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 26px;
+    }
+    article.sandbox h3 { color: var(--accent); margin-bottom: 10px; font-size: 1.35rem; }
+    article.sandbox p { margin-bottom: 12px; color: #e2e8f0; }
+
+    /* Steps */
+    .step-num {
+      display: inline-flex; width: 32px; height: 32px; border-radius: 10px;
+      align-items: center; justify-content: center; font-weight: 700; margin-bottom: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff; font-family: 'Kanit', sans-serif;
+    }
+
+    footer {
+      margin-top: 40px; padding: 28px 0; border-top: 1px solid var(--border);
+      text-align: center; color: var(--muted); font-size: 0.92rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container nav-inner">
+      <a class="logo font-head" href="#"><span>🧠</span> StudyMate AI</a>
+      <div class="nav-links">
+        <a href="#features">ฟีเจอร์หลัก</a>
+        <a href="#preview">ทดลองดูตัวอย่าง UI</a>
+        <a href="#sandbox">บทความทดสอบสคริปต์</a>
+        <a href="#install">วิธีติดตั้ง</a>
+        <a href="https://github.com/newsoyes/studymate-ai-userscript" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero container">
+    <div class="pill">✨ Tampermonkey Userscript • ฟรี 100% • รองรับ Gemini & Groq API</div>
+    <h1>ผู้ช่วยสรุปบทเรียนและติวสอบ<br />บนทุกหน้าเว็บด้วย AI</h1>
+    <p>
+      <strong>StudyMate AI</strong> คือสคริปต์เสริมบนเบราว์เซอร์ที่ช่วยให้คุณอ่านบทความวิชาการได้ไวขึ้น
+      คลุมดำศัพท์เทคนิคเพื่อขอคำอธิบายง่ายๆ สร้างแฟลชการ์ดพลิกทบทวนความจำ
+      และสร้างข้อสอบซ้อมมือด้วยตัวเองในคลิกเดียว
+    </p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://raw.githubusercontent.com/newsoyes/studymate-ai-userscript/main/studymate-ai.user.js">
+        ⚡ ติดตั้ง Userscript ใน 1 คลิก
+      </a>
+      <a class="btn btn-ghost" href="#sandbox">📖 ลองทดสอบกับบทความตัวอย่าง</a>
+      <a class="btn btn-ghost" href="https://github.com/newsoyes/studymate-ai-userscript" target="_blank" rel="noopener">
+        ⭐ ดูโค้ดบน GitHub
+      </a>
+    </div>
+  </header>
+
+  <section id="features" class="container">
+    <h2 class="sec-title">✨ 4 โหมดผู้ช่วยเรียนอัจฉริยะ</h2>
+    <p class="sec-sub">แยกสไตล์ด้วย Shadow DOM ไม่ชนดีไซน์เว็บอื่น ลากหน้าต่างได้ และเรียกเปิด–ปิดด้วยคีย์ลัด <code>Alt + S</code></p>
+    <div class="grid-4">
+      <div class="card">
+        <div class="card-icon">📝</div>
+        <h3>สรุปบทเรียนอัตโนมัติ</h3>
+        <p>ดึงเนื้อหาหลักของหน้าเว็บมาสรุปเป็น 3 บรรทัด ประเด็นสำคัญ และคำศัพท์หลัก พร้อมปุ่มบันทึกเป็นไฟล์ <code>.md</code></p>
+      </div>
+      <div class="card">
+        <div class="card-icon">💡</div>
+        <h3>คลุมดำถามคำศัพท์ยาก</h3>
+        <p>คลุมดำคำหรือย่อหน้าที่สงสัยแล้วกดปุ่มลอย <strong>🧠 ถาม StudyMate AI</strong> เพื่อรับคำอธิบายแบบเข้าใจง่ายพร้อมตัวอย่าง</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🃏</div>
+        <h3>แฟลชการ์ดพลิกทบทวน</h3>
+        <p>แปลงบทความที่กำลังอ่านให้เป็น Flashcard คำถาม–คำตอบแบบคลิกพลิกการ์ดได้จริง เพื่อช่วยจำเนื้อหาก่อนสอบ</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🎯</div>
+        <h3>ข้อสอบซ้อมมือ (Self-Quiz)</h3>
+        <p>สร้างโจทย์ปรนัย 4 ตัวเลือกจากบทเรียนเพื่อให้คุณลองกดทำเอง พร้อมตรวจคะแนนและอธิบายเหตุผลเฉลยทุกข้อ</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="preview" class="container">
+    <h2 class="sec-title">🖥️ ตัวอย่างหน้าต่าง StudyMate AI (Interactive Preview)</h2>
+    <p class="sec-sub">ลองคลิกสลับแท็บด้านล่างเพื่อดูหน้าตาการทำงานจริงของหน้าต่างลอยก่อนติดตั้งลง Tampermonkey</p>
+    <div class="preview-shell">
+      <div class="preview-head">
+        <strong class="font-head">🧠 StudyMate AI — Preview Mode</strong>
+        <span style="font-size:0.85rem;color:#94a3b8;">Gemini 2.5 Flash / Groq Llama 3.3</span>
+      </div>
+      <div class="preview-tabs">
+        <button class="ptab active" onclick="showPreview('summary', this)">📝 สรุปบทเรียน</button>
+        <button class="ptab" onclick="showPreview('flashcard', this)">🃏 แฟลชการ์ดพลิกได้</button>
+        <button class="ptab" onclick="showPreview('quiz', this)">🎯 ลองทำข้อสอบซ้อมมือ</button>
+      </div>
+      <div class="preview-body" id="preview-body"></div>
+    </div>
+  </section>
+
+  <section id="sandbox" class="container">
+    <h2 class="sec-title">📖 สนามทดสอบบทความ (Sandbox Articles)</h2>
+    <p class="sec-sub">
+      ติดตั้ง <code>studymate-ai.user.js</code> แล้วลองกด <strong>Alt + S</strong> หรือคลุมดำข้อความในบทความด้านล่างเพื่อทดสอบ AI ได้ทันที!
+    </p>
+    <div class="article-tabs">
+      <button class="ptab active" onclick="showArticle(0, this)">🤖 Neural Networks</button>
+      <button class="ptab" onclick="showArticle(1, this)">🌐 HTTP & REST API</button>
+      <button class="ptab" onclick="showArticle(2, this)">📡 IoT & MQTT</button>
+    </div>
+    <article class="sandbox" id="sandbox-article"></article>
+  </section>
+
+  <section id="install" class="container">
+    <h2 class="sec-title">🚀 วิธีติดตั้งและใช้งานใน 3 ขั้นตอน</h2>
+    <p class="sec-sub">รองรับ Google Chrome, Microsoft Edge, Brave และ Firefox</p>
+    <div class="grid-2">
+      <div class="card">
+        <div class="step-num">1</div>
+        <h3>ติดตั้งส่วนขยาย Tampermonkey</h3>
+        <p>ติดตั้ง <strong>Tampermonkey</strong> จาก Chrome Web Store / Edge Add-ons และเปิด <strong>Developer Mode (โหมดนักพัฒนา)</strong> หรือ <strong>Allow User Scripts</strong> ในหน้าจัดการส่วนขยาย</p>
+      </div>
+      <div class="card">
+        <div class="step-num">2</div>
+        <h3>ติดตั้งสคริปต์ StudyMate AI</h3>
+        <p>คลิกปุ่ม <strong>⚡ ติดตั้ง Userscript ใน 1 คลิก</strong> ด้านบน หน้าต่าง Tampermonkey จะเด้งขึ้นมาให้กดปุ่ม <strong>Install</strong> ทันที</p>
+      </div>
+      <div class="card">
+        <div class="step-num">3</div>
+        <h3>ใส่ API Key ฟรีในแท็บ ⚙️ ตั้งค่า</h3>
+        <p>ขอคีย์ฟรีได้จาก <strong>Google AI Studio (Gemini)</strong> หรือ <strong>Groq Console</strong> นำมาวางในแท็บตั้งค่า กดทดสอบ API แล้วเริ่มใช้งานได้ทุกหน้าเว็บ!</p>
+      </div>
+      <div class="card">
+        <div class="step-num">🔒</div>
+        <h3>ปลอดภัยและเพื่อการเรียนรู้</h3>
+        <p>คีย์ API ถูกเก็บไว้เฉพาะในเครื่องของคุณ (Tampermonkey Storage) ทำงานเมื่อคุณกดสั่งเท่านั้น และออกแบบมาเพื่อการสรุปและฝึกทบทวนความรู้ด้วยตนเอง</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      พัฒนาโดย <strong>ชัชชัย ใยมาก (NEWSOYES)</strong> •
+      <a href="https://github.com/newsoyes/studymate-ai-userscript" target="_blank" rel="noopener">GitHub Repository</a> •
+      เผยแพร่ภายใต้สัญญาอนุญาต MIT License
+    </div>
+  </footer>
+
+  <script>
+    const ARTICLES = [
+      {
+        title: 'พื้นฐานโครงข่ายประสาทเทียม (Artificial Neural Networks)',
+        paragraphs: [
+          'โครงข่ายประสาทเทียม (Artificial Neural Network หรือ ANN) คือแบบจำลองทางคณิตศาสตร์ในการเรียนรู้ของเครื่อง (Machine Learning) ที่ได้รับแรงบันดาลใจจากการทำงานของเซลล์ประสาทในสมองมนุษย์ โดยประกอบด้วยโหนด (Neurons) ที่เรียงตัวกันเป็นชั้น ได้แก่ ชั้นรับข้อมูล (Input Layer), ชั้นซ่อน (Hidden Layers) และชั้นแสดงผลลัพธ์ (Output Layer)',
+          'การเชื่อมโยงระหว่างโหนดแต่ละคู่จะมีค่าน้ำหนัก (Weight) และค่าไบแอส (Bias) ซึ่งจะถูกปรับปรุงให้แม่นยำขึ้นระหว่างการฝึกสอน (Training) ผ่านกระบวนการ Forward Propagation เพื่อคำนวณผลทำนาย วัดความคลาดเคลื่อนด้วย Loss Function และใช้ Backpropagation ร่วมกับ Gradient Descent เพื่อปรับค่าน้ำหนักย้อนกลับ',
+          'ฟังก์ชันกระตุ้น (Activation Function) เช่น ReLU, Sigmoid หรือ Softmax มีบทบาทสำคัญในการเพิ่มความสามารถแบบไม่เป็นเชิงเส้น (Non-linearity) ทำให้โมเดล Deep Learning สามารถเรียนรู้รูปแบบที่ซับซ้อน เช่น การจำแนกภาพ (Computer Vision) และการประมวลผลภาษาธรรมชาติ (NLP) ได้อย่างมีประสิทธิภาพ'
+        ]
+      },
+      {
+        title: 'หลักการทำงานของโปรโตคอล HTTP และ REST API',
+        paragraphs: [
+          'HTTP (Hypertext Transfer Protocol) คือโปรโตคอลพื้นฐานที่ใช้รับส่งข้อมูลระหว่างฝั่งผู้ใช้ (Client เช่น เว็บเบราว์เซอร์) และฝั่งแม่ข่าย (Server) โดยทำงานแบบ Stateless Request-Response ซึ่งแต่ละคำขอประกอบด้วย Method เช่น GET (ดึงข้อมูล), POST (สร้างข้อมูลใหม่), PUT/PATCH (แก้ไขข้อมูล) และ DELETE (ลบข้อมูล)',
+          'REST (Representational State Transfer) คือแนวทางการออกแบบ API ที่ใช้ URL แทนทรัพยากร (Resource) อย่างชัดเจน เช่น /api/books/42 และใช้ HTTP Status Code สื่อสารสถานะการทำงาน เช่น 200 OK (สำเร็จ), 201 Created (สร้างสำเร็จ), 400 Bad Request (ข้อมูลส่งมาไม่ถูกต้อง), 401 Unauthorized (ยังไม่ยืนยันตัวตน) และ 404 Not Found (ไม่พบข้อมูล)',
+          'ในทางปฏิบัติ API ยุคใหม่มักรับส่งข้อมูลในรูปแบบ JSON เนื่องจากอ่านง่าย มีขนาดเล็ก และรองรับการแปลงข้อมูลได้ทันทีในเกือบทุกภาษาโปรแกรม ทั้ง JavaScript, Python, C# และ Go'
+        ]
+      },
+      {
+        title: 'สถาปัตยกรรม IoT และการสื่อสารด้วยโปรโตคอล MQTT',
+        paragraphs: [
+          'Internet of Things (IoT) คือแนวคิดการเชื่อมต่ออุปกรณ์ฮาร์ดแวร์และเซนเซอร์ เช่น บอร์ด ESP32 หรือ Raspberry Pi เข้ากับเครือข่ายอินเทอร์เน็ต เพื่อเก็บรวบรวมข้อมูลสภาพแวดล้อมแบบเรียลไทม์และสั่งควบคุมอุปกรณ์อัตโนมัติจากระยะไกล',
+          'โปรโตคอล MQTT (Message Queuing Telemetry Transport) ได้รับความนิยมสูงมากในระบบ IoT เพราะมีขนาดแพ็กเก็ตเบา ประหยัดพลังงาน และใช้รูปแบบการสื่อสารแบบ Publish / Subscribe ผ่านตัวกลางที่เรียกว่า MQTT Broker (เช่น Mosquitto)',
+          'อุปกรณ์เซนเซอร์จะส่งข้อมูลไปยัง Topic เช่น office/room-a/sensor (Publish) ขณะที่เซิร์ฟเวอร์หรือแดชบอร์ดที่ติดตามหัวข้อนั้นไว้ (Subscribe) จะได้รับข้อมูลทันทีโดยไม่จำเป็นต้องยิงคำขอถามซ้ำๆ (Polling) ช่วยลดภาระเครือข่ายและรองรับอุปกรณ์จำนวนมากพร้อมกัน'
+        ]
+      }
+    ];
+
+    let fcFlipped = false;
+    function showPreview(tab, btn) {
+      document.querySelectorAll('#preview .ptab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const box = document.getElementById('preview-body');
+      if (tab === 'summary') {
+        box.innerHTML = `
+          <h3 style="color:#38bdf8;margin-bottom:8px;">📝 ตัวอย่างผลสรุปบทเรียน</h3>
+          <p style="margin-bottom:10px;"><strong>สรุปภาพรวม:</strong> โครงข่ายประสาทเทียม (ANN) เลียนแบบสมองมนุษย์ด้วยการเชื่อมโหนดเป็นชั้น และปรับค่าน้ำหนักผ่าน Backpropagation เพื่อให้ทำนายผลได้แม่นยำขึ้น</p>
+          <ul style="padding-left:20px;color:#cbd5e1;">
+            <li><strong>3 ชั้นหลัก:</strong> Input Layer → Hidden Layers → Output Layer</li>
+            <li><strong>หัวใจการเรียนรู้:</strong> คำนวณ Loss แล้วปรับ Weight ด้วย <code>Backpropagation + Gradient Descent</code></li>
+            <li><strong>Activation Function:</strong> เช่น <code>ReLU</code> และ <code>Softmax</code> ช่วยให้โมเดลเรียนรู้โจทย์ที่ซับซ้อนได้</li>
+          </ul>
+        `;
+      } else if (tab === 'flashcard') {
+        fcFlipped = false;
+        renderDemoFc(box);
+      } else {
+        box.innerHTML = `
+          <div style="font-weight:700;margin-bottom:8px;">ข้อ 1. โปรโตคอล MQTT ใช้รูปแบบการสื่อสารแบบใดในการส่งข้อมูล IoT?</div>
+          <button class="choice-btn" onclick="pickDemo(this, false)">A. Polling ทุก 1 วินาที</button>
+          <button class="choice-btn" onclick="pickDemo(this, true)">B. Publish / Subscribe ผ่าน Broker</button>
+          <button class="choice-btn" onclick="pickDemo(this, false)">C. ส่งไฟล์ผ่าน FTP เท่านั้น</button>
+          <button class="choice-btn" onclick="pickDemo(this, false)">D. เชื่อมต่อตรงแบบ Peer-to-Peer โดยไม่ผ่านเครือข่าย</button>
+          <div id="demo-quiz-exp" style="margin-top:10px;font-size:0.9rem;color:#94a3b8;">👆 ลองกดเลือกคำตอบเพื่อดูตัวอย่างระบบตรวจและเฉลย</div>
+        `;
+      }
+    }
+
+    function renderDemoFc(box) {
+      box.innerHTML = `
+        <div class="demo-fc" onclick="fcFlipped=!fcFlipped;renderDemoFc(document.getElementById('preview-body'))">
+          <div style="font-size:0.8rem;color:#38bdf8;font-weight:700;margin-bottom:8px;">
+            ${fcFlipped ? '✅ คำตอบ (ด้านหลังการ์ด)' : '❓ คำถาม (ด้านหน้าการ์ด) • 1/5'}
+          </div>
+          <div style="font-size:1.1rem;font-weight:600;color:#fff;">
+            ${fcFlipped
+              ? 'ช่วยให้โครงข่ายประสาทเทียมเรียนรู้ความสัมพันธ์แบบไม่เป็นเชิงเส้น (Non-linearity) ได้ เช่น ReLU, Sigmoid และ Softmax'
+              : 'Activation Function ในโครงข่ายประสาทเทียมมีหน้าที่สำคัญอย่างไร?'}
+          </div>
+          <div style="font-size:0.82rem;color:#94a3b8;margin-top:12px;">👆 คลิกที่การ์ดเพื่อพลิกดู${fcFlipped ? 'คำถาม' : 'คำตอบ'}</div>
+        </div>
+      `;
+    }
+
+    function pickDemo(btn, isCorrect) {
+      document.querySelectorAll('#preview .choice-btn').forEach(b => b.disabled = true);
+      btn.classList.add(isCorrect ? 'ok' : 'no');
+      document.getElementById('demo-quiz-exp').innerHTML = isCorrect
+        ? '✅ <strong>ถูกต้อง!</strong> MQTT ใช้รูปแบบ Publish/Subscribe ผ่าน Broker ทำให้ประหยัดพลังงานและเหมาะกับอุปกรณ์ IoT'
+        : '❌ <strong>ยังไม่ถูกครับ</strong> — คำตอบที่ถูกคือข้อ <strong>B</strong> (Publish / Subscribe ผ่าน Broker)';
+    }
+
+    function showArticle(idx, btn) {
+      document.querySelectorAll('#sandbox .ptab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const art = ARTICLES[idx];
+      document.getElementById('sandbox-article').innerHTML =
+        `<h3>${art.title}</h3>` + art.paragraphs.map(p => `<p>${p}</p>`).join('');
+    }
+
+    showPreview('summary', document.querySelector('#preview .ptab'));
+    showArticle(0, document.querySelector('#sandbox .ptab'));
+  </script>
+</body>
+</html>
